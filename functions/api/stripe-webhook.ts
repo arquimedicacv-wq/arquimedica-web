@@ -54,6 +54,7 @@ export const onRequestPost = async ({
       const sig = await hmacHex(env.DOWNLOAD_SECRET, `${f.id}.${exp}`);
       return {
         label: f.label,
+        filename: f.filename,
         url: `${site}/api/descarga?f=${f.id}&exp=${exp}&sig=${sig}`,
       };
     }),
