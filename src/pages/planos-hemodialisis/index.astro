@@ -1,0 +1,283 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Container from "../../components/ui/container.astro";
+import Section from "../../components/ui/Section.astro";
+import SectionHeader from "../../components/ui/SectionHeader.astro";
+import CTAForm from "../../components/sections/CTAForm.astro";
+import {
+  LayoutDashboard,
+  BedDouble,
+  Droplet,
+  User,
+  Settings,
+  FileCheck,
+  BadgeCheck,
+  ShieldCheck,
+  HardHat,
+  Check,
+  X,
+  ArrowRight,
+  MessageCircle,
+} from "@lucide/astro";
+import { buildWhatsAppUrl } from "../../data/navServices";
+import { planosPlans, planosIncludes } from "../../data/planosHemodialisis";
+
+const icons = {
+  layout: LayoutDashboard,
+  bed: BedDouble,
+  droplet: Droplet,
+  user: User,
+  settings: Settings,
+  check: FileCheck,
+} as const;
+
+const formatPrice = (n: number) =>
+  n > 0
+    ? new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(n)
+    : "Próximamente";
+
+const planHref = (name: string, url: string | null) =>
+  url ?? buildWhatsAppUrl(`Hola, quiero adquirir: ${name} (Planos para clínica de hemodiálisis).`);
+
+const trust = [
+  { Icon: ShieldCheck, text: "Proyecto listo para desarrollar" },
+  { Icon: BedDouble, text: "Optimiza espacios y recursos" },
+  { Icon: HardHat, text: "Diseñado por especialistas en infraestructura de salud" },
+] as const;
+
+const faqs = [
+  {
+    q: "¿Los planos son de un proyecto real?",
+    a: "Sí. Se trata de un proyecto arquitectónico real de clínica de hemodiálisis aprobado por COFEPRIS.",
+  },
+  {
+    q: "¿En qué formato recibo los archivos?",
+    a: "En PDF y DWG, por entrega digital. El archivo DWG se entrega sin calidad de línea.",
+  },
+  {
+    q: "¿Puedo usarlos tal cual en mi clínica?",
+    a: "Son planos de referencia. Deben adaptarse e implementarse por el Responsable Sanitario o personal competente de cada establecimiento, de acuerdo con sus espacios. Si lo requieres, también podemos desarrollar tu proyecto ejecutivo.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: "Planos arquitectónicos para clínicas de hemodiálisis",
+  description:
+    "Proyecto arquitectónico real aprobado por COFEPRIS para clínicas de hemodiálisis.",
+  brand: { "@type": "Brand", name: "Arqui-Médica" },
+};
+---
+
+<BaseLayout
+  title="Planos para Clínicas de Hemodiálisis | Proyecto aprobado por COFEPRIS"
+  description="Adquiere los planos arquitectónicos de una clínica de hemodiálisis: proyecto real aprobado por COFEPRIS con distribución, áreas de tratamiento, apoyo y circulaciones."
+  ogImage="/images/planos-hemodialisis.jpg"
+  jsonLd={jsonLd}
+>
+  <!-- ── HERO ── -->
+  <section class="bg-brand-dark text-white">
+    <Container>
+      <div class="grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
+        <div class="flex flex-col gap-6">
+          <span class="inline-flex w-fit items-center gap-2 rounded-full bg-brand-gold/15 px-4 py-1.5 text-sm font-semibold text-brand-gold">
+            <BadgeCheck class="w-4 h-4" /> Proyecto real aprobado por COFEPRIS
+          </span>
+          <h1 class="font-heading text-4xl font-extrabold leading-tight lg:text-5xl">
+            Planos arquitectónicos para clínicas de
+            <span class="text-brand-turquoise">hemodiálisis</span>
+          </h1>
+          <p class="max-w-xl text-lg text-white/75">
+            ¿Estás diseñando o planeando abrir una clínica de hemodiálisis? Conoce un
+            proyecto arquitectónico real que te permitirá identificar la distribución y
+            las áreas necesarias, conforme a la normatividad vigente.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a
+              href="#planes"
+              data-conversion="planos_hemo_hero_cta"
+              class="inline-flex items-center gap-2 rounded-lg bg-brand-gold px-7 py-3.5 font-heading font-bold text-brand-dark transition-all hover:scale-[1.02] hover:shadow-lg"
+            >
+              Adquiere los planos <ArrowRight class="w-5 h-5" />
+            </a>
+            <a
+              href="#incluye"
+              class="inline-flex items-center gap-2 rounded-lg border border-white/25 px-7 py-3.5 font-heading font-semibold transition-colors hover:bg-white/10"
+            >
+              ¿Qué incluye?
+            </a>
+          </div>
+        </div>
+        <img
+          src="/images/planos-hemodialisis.jpg"
+          alt="Clínica de hemodiálisis con sillones y máquinas de tratamiento"
+          width="1122"
+          height="1402"
+          class="mx-auto w-full max-w-md rounded-2xl shadow-2xl ring-1 ring-white/10"
+          loading="eager"
+        />
+      </div>
+    </Container>
+  </section>
+
+  <!-- ── QUÉ INCLUYE ── -->
+  <Section class="bg-white" id="incluye">
+    <Container>
+      <div class="mb-14">
+        <SectionHeader
+          eyebrow="¿Qué incluye?"
+          title="Todo lo que necesitas para entender tu clínica antes de construirla"
+          description="Un proyecto ya probado ante la autoridad sanitaria, listo para usarse como base."
+          centered
+        />
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {planosIncludes.map(({ icon, title, description }) => {
+          const Icon = icons[icon];
+          return (
+            <div class="flex flex-col gap-4 rounded-2xl border border-neutral-border bg-neutral-bg p-6">
+              <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-turquoise/10 text-brand-teal-dark">
+                <Icon class="w-6 h-6" strokeWidth={1.75} />
+              </div>
+              <h3 class="font-heading font-bold text-brand-dark">{title}</h3>
+              <p class="text-sm leading-relaxed text-neutral-text">{description}</p>
+            </div>
+          );
+        })}
+      </div>
+    </Container>
+  </Section>
+
+  <!-- ── PLANES / PRECIOS ── -->
+  <Section class="bg-brand-dark" id="planes">
+    <Container>
+      <div class="mb-14 text-center">
+        <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-brand-turquoise">
+          Elige tu acceso
+        </p>
+        <h2 class="font-heading text-3xl font-extrabold text-white lg:text-4xl">
+          Adquiere los planos
+        </h2>
+        <p class="mx-auto mt-4 max-w-xl text-white/65">
+          Pago único y entrega digital en PDF y DWG.
+        </p>
+      </div>
+
+      <div class="mx-auto grid max-w-md gap-8">
+        {planosPlans.map((plan) => (
+          <div
+            class:list={[
+              "relative flex flex-col gap-6 rounded-2xl bg-white p-8",
+              plan.highlighted && "ring-2 ring-brand-gold shadow-[0_0_40px_-10px] shadow-brand-gold/40",
+            ]}
+          >
+            {plan.badge && (
+              <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-gold px-4 py-1 text-xs font-bold uppercase tracking-wide text-brand-dark">
+                {plan.badge}
+              </span>
+            )}
+            <div class="flex flex-col gap-2">
+              <h3 class="font-heading text-2xl font-extrabold text-brand-dark">{plan.name}</h3>
+              <p class="text-sm text-neutral-text">{plan.description}</p>
+            </div>
+
+            <div>
+              <p class:list={["font-heading text-4xl font-extrabold", plan.highlighted ? "text-brand-teal-dark" : "text-brand-dark"]}>
+                {formatPrice(plan.price)}
+              </p>
+              <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-neutral-text">
+                Pago único · Entrega digital
+              </p>
+            </div>
+
+            <ul class="flex flex-col gap-3 border-t border-neutral-border pt-6">
+              {plan.features.map((f) => (
+                <li class="flex items-start gap-3 text-sm text-brand-dark">
+                  <Check class="mt-0.5 h-4 w-4 shrink-0 text-brand-teal-dark" /> {f}
+                </li>
+              ))}
+              {plan.excluded.map((f) => (
+                <li class="flex items-start gap-3 text-sm text-neutral-text/70">
+                  <X class="mt-0.5 h-4 w-4 shrink-0" /> {f}
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href={planHref(plan.name, plan.checkoutUrl)}
+              target={plan.checkoutUrl ? undefined : "_blank"}
+              rel={plan.checkoutUrl ? undefined : "noopener noreferrer"}
+              data-conversion={`planos_hemo_buy_${plan.id}`}
+              data-plan={plan.id}
+              class:list={[
+                "mt-auto inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 font-heading font-bold transition-all hover:scale-[1.01]",
+                plan.highlighted ? "bg-brand-gold text-brand-dark" : "bg-brand-teal-dark text-white",
+              ]}
+            >
+              {plan.cta} <ArrowRight class="h-5 w-5" />
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <div class="mx-auto mt-10 max-w-2xl rounded-xl border border-white/15 bg-white/5 p-5 text-sm leading-relaxed text-white/70">
+        <p class="mb-2 font-heading font-semibold text-white">Importante</p>
+        <ul class="flex list-disc flex-col gap-1.5 pl-5">
+          <li>Los archivos se entregan en <strong class="text-white">PDF y DWG</strong>. El DWG se entrega <strong class="text-white">sin calidad de línea</strong>.</li>
+          <li>Los planos son <strong class="text-white">de referencia</strong>: deben adaptarse e implementarse por el <strong class="text-white">Responsable Sanitario / personal competente</strong> de cada establecimiento, de acuerdo con sus espacios.</li>
+        </ul>
+      </div>
+    </Container>
+  </Section>
+
+  <!-- ── CONFIANZA ── -->
+  <Section class="bg-neutral-bg">
+    <Container>
+      <div class="grid gap-8 md:grid-cols-3">
+        {trust.map(({ Icon, text }) => (
+          <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-turquoise/10 text-brand-teal-dark">
+              <Icon class="w-6 h-6" strokeWidth={1.75} />
+            </div>
+            <p class="font-heading font-semibold text-brand-dark">{text}</p>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </Section>
+
+  <!-- ── FAQ ── -->
+  <Section class="bg-white">
+    <Container>
+      <div class="mx-auto max-w-3xl">
+        <div class="mb-10">
+          <SectionHeader eyebrow="Preguntas frecuentes" title="Antes de comprar" centered />
+        </div>
+        <div class="flex flex-col divide-y divide-neutral-border">
+          {faqs.map((item) => (
+            <details class="group cursor-pointer py-5">
+              <summary class="flex list-none items-center justify-between gap-4 font-heading font-semibold text-brand-dark [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span class="text-neutral-text transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-4 text-sm leading-relaxed text-slate-600">{item.a}</p>
+            </details>
+          ))}
+        </div>
+        <div class="mt-10 text-center">
+          <a
+            href={buildWhatsAppUrl("Hola, tengo dudas sobre los planos para clínica de hemodiálisis.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-lg bg-brand-whatsapp px-6 py-3 font-heading font-semibold text-white"
+          >
+            <MessageCircle class="w-5 h-5" /> Resolver mis dudas
+          </a>
+        </div>
+      </div>
+    </Container>
+  </Section>
+
+  <CTAForm />
+</BaseLayout>

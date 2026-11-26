@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Container from "../../components/ui/container.astro";
+import { CheckCircle2, ArrowRight } from "@lucide/astro";
+import { buildWhatsAppUrl } from "../../data/navServices";
+
+const waUrl = buildWhatsAppUrl(
+  "Hola, acabo de pagar los planos para clínica de hemodiálisis y quiero confirmar la entrega.",
+);
+---
+
+<BaseLayout
+  title="¡Pago recibido! | Planos para Hemodiálisis | Arqui-Médica"
+  description="Gracias por tu compra de los planos arquitectónicos para clínica de hemodiálisis."
+  noindex
+>
+  <section class="flex min-h-[70vh] items-center bg-neutral-bg py-24 md:py-32">
+    <Container>
+      <div class="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
+        <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#E6FCFC] text-brand-turquoise shadow-sm">
+          <CheckCircle2 class="h-12 w-12" />
+        </div>
+
+        <h1 class="text-4xl font-extrabold text-brand-dark md:text-5xl">
+          ¡Pago recibido, gracias!
+        </h1>
+
+        <p class="max-w-lg text-lg leading-relaxed text-slate-600">
+          Recibirás un correo de confirmación de Stripe. En breve te enviaremos a ese mismo
+          correo los planos arquitectónicos en <strong>PDF y DWG</strong>.
+        </p>
+
+        <p class="max-w-lg text-sm leading-relaxed text-neutral-text">
+          Recuerda que son planos de referencia, para adaptarse e implementarse por el
+          Responsable Sanitario / personal competente de cada establecimiento, de acuerdo con
+          sus espacios. El DWG se entrega sin calidad de línea.
+        </p>
+
+        <div class="mt-4 flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
+          <a
+            href="/"
+            class="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-border bg-white px-6 py-4 font-heading font-semibold text-brand-dark shadow-sm transition-all hover:bg-neutral-bg"
+          >
+            Volver al inicio
+          </a>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-whatsapp px-6 py-4 font-heading font-bold text-white shadow-md transition-all hover:scale-105"
+          >
+            ¿No te llegó? Escríbenos <ArrowRight class="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    </Container>
+  </section>
+</BaseLayout>
