@@ -59,16 +59,64 @@ export const onRequestPost = async ({
     }),
   );
 
-  const html = `
-  <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#2F3D43">
-    <h2 style="color:#356879">¡Gracias por tu compra${name ? ", " + esc(name) : ""}!</h2>
-    <p>Aquí están los planos arquitectónicos de la clínica de hemodiálisis. Descarga cada archivo con su enlace:</p>
-    <ul>${links.map((l) => `<li style="margin:8px 0"><a href="${l.url}">${esc(l.label)}</a></li>`).join("")}</ul>
-    <p style="font-size:13px;color:#64748B">Los enlaces expiran en ${LINK_TTL_DAYS} días. Si necesitas uno nuevo, responde a este correo.</p>
-    <hr style="border:none;border-top:1px solid #E2E8ED;margin:20px 0" />
-    <p style="font-size:13px;color:#64748B">Los planos son de referencia, para adaptarse e implementarse por el Responsable Sanitario / personal competente de cada establecimiento, de acuerdo con sus espacios. El archivo DWG se entrega sin calidad de línea.</p>
-    <p style="font-size:13px;color:#64748B">Arqui-Médica · www.arquimedica.com.mx</p>
-  </div>`;
+  const rows = links
+    .map((l) => {
+      const ext = l.filename.split(".").pop()!.toUpperCase();
+      const badgeBg = ext === "DWG" ? "#FFF4CC" : "#E6FCFC";
+      const badgeFg = ext === "DWG" ? "#8A6A00" : "#356879";
+      return `
+      <tr><td style="padding:6px 0">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E2E8ED;border-radius:10px;background:#F7F9FA">
+          <tr>
+            <td style="padding:14px 16px">
+              <span style="display:inline-block;background:${badgeBg};color:${badgeFg};font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.5px">${ext}</span>
+              <span style="font-size:14px;font-weight:600;color:#2F3D43;margin-left:8px">${esc(l.label)}</span>
+            </td>
+            <td align="right" style="padding:14px 16px">
+              <a href="${l.url}" style="display:inline-block;background:#356879;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:9px 16px;border-radius:8px">Descargar</a>
+            </td>
+          </tr>
+        </table>
+      </td></tr>`;
+    })
+    .join("");
+
+  const html = `<!doctype html>
+<html lang="es"><body style="margin:0;padding:0;background:#EEF2F4">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F4;padding:24px 12px">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#2F3D43">
+        <tr><td style="height:6px;background:#2AC5CA;font-size:0;line-height:0">&nbsp;</td></tr>
+        <tr><td align="center" style="padding:28px 32px 8px">
+          <img src="${site}/images/Logo.png" alt="Arqui-Médica" width="180" style="display:block;border:0;height:auto;max-width:180px" />
+        </td></tr>
+        <tr><td style="padding:16px 32px 0">
+          <h1 style="margin:0 0 8px;font-size:24px;line-height:1.3;color:#2F3D43">¡Gracias por tu compra${name ? ", " + esc(name) : ""}!</h1>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#64748B">Tu pago fue confirmado. Aquí están los planos arquitectónicos de la clínica de hemodiálisis, listos para descargar.</p>
+        </td></tr>
+        <tr><td style="padding:20px 32px 4px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+        </td></tr>
+        <tr><td style="padding:8px 32px 0">
+          <p style="margin:0;font-size:13px;line-height:1.5;color:#64748B">⏱ Los enlaces expiran en ${LINK_TTL_DAYS} días. Si necesitas uno nuevo, responde a este correo.</p>
+        </td></tr>
+        <tr><td style="padding:20px 32px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF9E5;border-left:4px solid #FFD245;border-radius:6px">
+            <tr><td style="padding:14px 16px;font-size:13px;line-height:1.6;color:#5C4A00">
+              <strong>Importante:</strong> los planos son de referencia, para adaptarse e implementarse por el Responsable Sanitario / personal competente de cada establecimiento, de acuerdo con sus espacios. El archivo DWG se entrega sin calidad de línea.
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:28px 32px">
+          <p style="margin:0;font-size:14px;color:#2F3D43">¿Dudas? Responde a este correo o escríbenos a <a href="mailto:ventas@arquimedica.com.mx" style="color:#356879">ventas@arquimedica.com.mx</a>.</p>
+        </td></tr>
+        <tr><td align="center" style="background:#2F3D43;padding:18px 32px">
+          <p style="margin:0;font-size:12px;color:#ffffffb3">Arqui-Médica · <a href="${site}" style="color:#2AC5CA;text-decoration:none">www.arquimedica.com.mx</a></p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

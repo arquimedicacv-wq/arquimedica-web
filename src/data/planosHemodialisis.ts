@@ -24,7 +24,8 @@ export const planosPlans: PlanoPlan[] = [
     currency: "MXN",
     highlighted: true,
     cta: "Quiero los planos",
-    checkoutUrl: "https://buy.stripe.com/6oUeVe5PkfTE32m1EM7IY00",
+    // checkoutUrl: "https://buy.stripe.com/6oUeVe5PkfTE32m1EM7IY00",
+    checkoutUrl: "https://buy.stripe.com/test_6oUeVe5PkfTE32m1EM7IY00",
     features: [
       "Distribución arquitectónica",
       "Áreas de tratamiento de hemodiálisis",
@@ -38,10 +39,37 @@ export const planosPlans: PlanoPlan[] = [
 ];
 
 export const planosIncludes = [
-  { icon: "layout", title: "Distribución arquitectónica", description: "Plantas completas de la clínica, listas para tomar como referencia." },
-  { icon: "bed", title: "Áreas de tratamiento", description: "Zona de sillones y estaciones de hemodiálisis conforme a norma." },
-  { icon: "droplet", title: "Preparación y apoyo", description: "Áreas de apoyo, cuarto de tratamiento de agua y servicios." },
-  { icon: "user", title: "Áreas administrativas", description: "Recepción, consultorios, oficinas y servicios generales." },
-  { icon: "settings", title: "Espacios y circulaciones", description: "Organización de flujos de pacientes, personal e insumos." },
-  { icon: "check", title: "Alineado a COFEPRIS", description: "Basado en un proyecto real aprobado por la autoridad sanitaria." },
+  {
+    icon: "layout",
+    title: "Distribución arquitectónica",
+    description:
+      "Plantas completas de la clínica, listas para tomar como referencia.",
+  },
+  {
+    icon: "bed",
+    title: "Áreas de tratamiento",
+    description:
+      "Zona de sillones y estaciones de hemodiálisis conforme a norma.",
+  },
+  {
+    icon: "droplet",
+    title: "Preparación y apoyo",
+    description: "Áreas de apoyo, cuarto de tratamiento de agua y servicios.",
+  },
+  {
+    icon: "user",
+    title: "Áreas administrativas",
+    description: "Recepción, consultorios, oficinas y servicios generales.",
+  },
+  {
+    icon: "settings",
+    title: "Espacios y circulaciones",
+    description: "Organización de flujos de pacientes, personal e insumos.",
+  },
+  {
+    icon: "check",
+    title: "Alineado a COFEPRIS",
+    description:
+      "Basado en un proyecto real aprobado por la autoridad sanitaria.",
+  },
 ] as const;
