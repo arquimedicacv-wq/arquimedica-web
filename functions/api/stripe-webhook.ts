@@ -88,7 +88,7 @@ export const onRequestPost = async ({
   const rows = PROYECTOS.map(
     (proj) => `
       <tr><td style="padding:${proj.id === 1 ? "0" : "18px"} 0 6px">
-        <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#356879;border-bottom:2px solid #2AC5CA;padding-bottom:6px">${esc(proj.name)}</p>
+        <p style="margin:0;font-size:15px;font-weight:700;color:#356879;border-bottom:2px solid #2AC5CA;padding-bottom:6px">${esc(proj.name)}</p>
       </td></tr>
       ${links
         .filter((l) => l.project === proj.id)

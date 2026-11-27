@@ -1,8 +1,8 @@
 // Proyectos y archivos del bucket R2 (binding PLANOS) que se entregan al comprador.
 // Fuente única: la usan el webhook (correo), la descarga y la página de venta.
 export const PROYECTOS = [
-  { id: 1, name: "Proyecto 1 · Clínica de Hemodiálisis 01" },
-  { id: 2, name: "Clínica de Hemodiálisis 02" },
+  { id: 1, name: "Proyecto 1 - Clínica de Hemodiálisis 01" },
+  { id: 2, name: "Proyecto 2 - Clínica de Hemodiálisis 02" },
 ] as const;
 
 export const PLANOS_FILES = [

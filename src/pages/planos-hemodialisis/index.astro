@@ -290,7 +290,7 @@ const jsonLd = {
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-turquoise/15 text-sm text-brand-turquoise">
                   {proj.id}
                 </span>
-                {proj.name.replace(/^Proyecto \d · /, "")}
+                {proj.name.replace(/^Proyecto \d - /, "")}
               </p>
               <ul class="flex flex-col gap-2">
                 {PLANOS_FILES.filter((f) => f.project === proj.id).map((f) => {
