@@ -24,7 +24,7 @@ export const planosPlans: PlanoPlan[] = [
     currency: "USD",
     highlighted: true,
     cta: "Quiero los planos",
-    checkoutUrl: "https://buy.stripe.com/5kQcN6dhM5f046qbfm7IY02",
+    checkoutUrl: "https://buy.stripe.com/8x26oI3Hc5f0gTccjq7IY03",
     features: [
       "2 proyectos arquitectónicos incluidos",
       "Distribución arquitectónica",
