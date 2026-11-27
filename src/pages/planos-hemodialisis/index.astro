@@ -18,9 +18,21 @@ import {
   X,
   ArrowRight,
   MessageCircle,
+  FileText,
+  Zap,
+  Lock,
+  Info,
+  Mail,
+  Download,
 } from "@lucide/astro";
 import { buildWhatsAppUrl } from "../../data/navServices";
-import { planosPlans, planosIncludes } from "../../data/planosHemodialisis";
+import { PROYECTOS, PLANOS_FILES } from "../../../functions/_lib/planos";
+import {
+  planosPlans,
+  planosIncludes,
+  planosAlcance,
+  planosNotaDwg,
+} from "../../data/planosHemodialisis";
 
 const icons = {
   layout: LayoutDashboard,
@@ -31,18 +43,34 @@ const icons = {
   check: FileCheck,
 } as const;
 
-const formatPrice = (n: number) =>
+const formatPrice = (n: number, currency: "MXN" | "USD") =>
   n > 0
-    ? new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(n)
+    ? currency === "USD"
+      ? `US$${n.toLocaleString("en-US")} USD`
+      : `$${n.toLocaleString("es-MX")} MXN`
     : "Próximamente";
 
 const planHref = (name: string, url: string | null) =>
-  url ?? buildWhatsAppUrl(`Hola, quiero adquirir: ${name} (Planos para clínica de hemodiálisis).`);
+  url ??
+  buildWhatsAppUrl(
+    `Hola, quiero adquirir: ${name} (Planos para clínica de hemodiálisis).`,
+  );
+
+const heroPlan = planosPlans[0];
+
+const heroStats = [
+  { Icon: FileText, label: "Archivos PDF y DWG" },
+  { Icon: Zap, label: "Entrega digital automática" },
+  { Icon: BadgeCheck, label: "Aprobado por COFEPRIS" },
+] as const;
 
 const trust = [
   { Icon: ShieldCheck, text: "Proyecto listo para desarrollar" },
   { Icon: BedDouble, text: "Optimiza espacios y recursos" },
-  { Icon: HardHat, text: "Diseñado por especialistas en infraestructura de salud" },
+  {
+    Icon: HardHat,
+    text: "Diseñado por especialistas en infraestructura de salud",
+  },
 ] as const;
 
 const faqs = [
@@ -56,7 +84,7 @@ const faqs = [
   },
   {
     q: "¿Puedo usarlos tal cual en mi clínica?",
-    a: "Son planos de referencia. Deben adaptarse e implementarse por el Responsable Sanitario o personal competente de cada establecimiento, de acuerdo con sus espacios. Si lo requieres, también podemos desarrollar tu proyecto ejecutivo.",
+    a: "No necesariamente. Los planos corresponden a un proyecto arquitectónico en su diseño original. Tú eres responsable de adecuarlos a las dimensiones de tu terreno, a las condiciones del inmueble y a la normativa sanitaria vigente en tu país. La compra no incluye adaptación, modificación, validación ni aprobación por autoridades locales.",
   },
 ];
 
@@ -77,48 +105,123 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <!-- ── HERO ── -->
-  <section class="bg-brand-dark text-white">
+  <section class="relative isolate overflow-hidden bg-gradient-to-br from-[#1d282d] via-brand-dark to-[#254a58] text-white">
+    <!-- Cuadrícula tipo plano técnico -->
+    <div
+      class="pointer-events-none absolute inset-0 -z-10 opacity-[0.07]"
+      style="background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%)"
+    ></div>
+    <!-- Resplandores -->
+    <div class="pointer-events-none absolute -right-32 top-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-brand-turquoise/25 blur-[120px]"></div>
+    <div class="pointer-events-none absolute -bottom-40 -left-32 -z-10 h-[28rem] w-[28rem] rounded-full bg-brand-gold/10 blur-[120px]"></div>
+
     <Container>
-      <div class="grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
-        <div class="flex flex-col gap-6">
-          <span class="inline-flex w-fit items-center gap-2 rounded-full bg-brand-gold/15 px-4 py-1.5 text-sm font-semibold text-brand-gold">
-            <BadgeCheck class="w-4 h-4" /> Proyecto real aprobado por COFEPRIS
+      <div class="grid items-center gap-14 pb-28 pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-36 lg:pt-20">
+        <div class="flex flex-col gap-7">
+          <span class="inline-flex w-fit items-center gap-2 rounded-full border border-brand-gold/30 bg-brand-gold/10 px-4 py-1.5 text-sm font-semibold text-brand-gold backdrop-blur">
+            <BadgeCheck class="h-4 w-4" /> Proyecto real aprobado por COFEPRIS
           </span>
-          <h1 class="font-heading text-4xl font-extrabold leading-tight lg:text-5xl">
-            Planos arquitectónicos para clínicas de
-            <span class="text-brand-turquoise">hemodiálisis</span>
+
+          <h1 class="font-heading text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            Planos arquitectónicos para clínicas de{" "}
+            <span class="bg-gradient-to-r from-brand-turquoise via-[#6fe3e6] to-brand-turquoise bg-clip-text text-transparent">
+              hemodiálisis
+            </span>
           </h1>
-          <p class="max-w-xl text-lg text-white/75">
-            ¿Estás diseñando o planeando abrir una clínica de hemodiálisis? Conoce un
-            proyecto arquitectónico real que te permitirá identificar la distribución y
-            las áreas necesarias, conforme a la normatividad vigente.
+
+          <p class="max-w-xl text-lg leading-relaxed text-white/75">
+            ¿Estás diseñando o planeando abrir una clínica de hemodiálisis?
+            Conoce un proyecto arquitectónico real que te permitirá identificar
+            la distribución y las áreas necesarias, conforme a la normatividad
+            vigente.
           </p>
-          <div class="flex flex-wrap gap-4">
+
+          <div class="flex flex-wrap items-center gap-4">
             <a
               href="#planes"
               data-conversion="planos_hemo_hero_cta"
-              class="inline-flex items-center gap-2 rounded-lg bg-brand-gold px-7 py-3.5 font-heading font-bold text-brand-dark transition-all hover:scale-[1.02] hover:shadow-lg"
+              class="group inline-flex items-center gap-2 rounded-xl bg-brand-gold px-8 py-4 font-heading font-bold text-brand-dark shadow-lg shadow-brand-gold/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-gold/30"
             >
-              Adquiere los planos <ArrowRight class="w-5 h-5" />
+              Adquiere los planos
+              <ArrowRight class="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </a>
             <a
               href="#incluye"
-              class="inline-flex items-center gap-2 rounded-lg border border-white/25 px-7 py-3.5 font-heading font-semibold transition-colors hover:bg-white/10"
+              class="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-7 py-4 font-heading font-semibold backdrop-blur transition-colors hover:bg-white/10"
             >
               ¿Qué incluye?
             </a>
+            {heroPlan.price > 0 && (
+              <p class="flex flex-col text-sm leading-tight text-white/60">
+                <span class="font-heading text-2xl font-extrabold text-white">
+                  {formatPrice(heroPlan.price, heroPlan.currency)}
+                </span>
+                Pago único
+              </p>
+            )}
+          </div>
+
+          <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6">
+            {heroStats.map(({ Icon, label }) => (
+              <li class="flex items-center gap-2.5 text-sm font-medium text-white/80">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-turquoise/15 text-brand-turquoise">
+                  <Icon class="h-4 w-4" strokeWidth={2} />
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Imagen con tarjetas flotantes -->
+        <div class="relative mx-auto w-full max-w-sm lg:max-w-md">
+          <div class="absolute inset-0 -z-10 translate-x-4 translate-y-4 rotate-3 rounded-3xl bg-gradient-to-br from-brand-turquoise/40 to-brand-teal-dark/40 blur-sm"></div>
+          <img
+            src="/images/planos-hemodialisis.jpg"
+            alt="Clínica de hemodiálisis con sillones y máquinas de tratamiento"
+            width="1122"
+            height="1402"
+            class="w-full rotate-2 rounded-3xl shadow-2xl shadow-black/40 ring-1 ring-white/20 transition-transform duration-500 hover:rotate-0"
+            loading="eager"
+          />
+
+          <div class="absolute -left-4 top-10 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-brand-dark shadow-xl sm:-left-10">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-gold/20 text-brand-dark">
+              <ShieldCheck class="h-5 w-5" />
+            </span>
+            <span class="text-xs leading-tight">
+              <strong class="block font-heading text-sm">Aprobado</strong>
+              por COFEPRIS
+            </span>
+          </div>
+
+          <div class="absolute -right-3 bottom-14 flex items-center gap-3 rounded-2xl bg-brand-dark px-4 py-3 shadow-xl ring-1 ring-white/15 sm:-right-8">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-turquoise/20 text-brand-turquoise">
+              <FileText class="h-5 w-5" />
+            </span>
+            <span class="text-xs leading-tight text-white/70">
+              <strong class="block font-heading text-sm text-white">
+                PDF + DWG
+              </strong>
+              entrega digital
+            </span>
           </div>
         </div>
-        <img
-          src="/images/planos-hemodialisis.jpg"
-          alt="Clínica de hemodiálisis con sillones y máquinas de tratamiento"
-          width="1122"
-          height="1402"
-          class="mx-auto w-full max-w-md rounded-2xl shadow-2xl ring-1 ring-white/10"
-          loading="eager"
-        />
       </div>
     </Container>
+
+    <!-- Borde ondulado hacia la siguiente sección -->
+    <svg
+      class="absolute bottom-0 left-0 block h-12 w-full text-white sm:h-16"
+      viewBox="0 0 1440 64"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        fill="currentColor"
+        d="M0,40 C240,80 480,0 720,24 C960,48 1200,72 1440,28 L1440,64 L0,64 Z"
+      ></path>
+    </svg>
   </section>
 
   <!-- ── QUÉ INCLUYE ── -->
@@ -141,7 +244,9 @@ const jsonLd = {
                 <Icon class="w-6 h-6" strokeWidth={1.75} />
               </div>
               <h3 class="font-heading font-bold text-brand-dark">{title}</h3>
-              <p class="text-sm leading-relaxed text-neutral-text">{description}</p>
+              <p class="text-sm leading-relaxed text-neutral-text">
+                {description}
+              </p>
             </div>
           );
         })}
@@ -150,86 +255,158 @@ const jsonLd = {
   </Section>
 
   <!-- ── PLANES / PRECIOS ── -->
-  <Section class="bg-brand-dark" id="planes">
+  <section
+    id="planes"
+    class="relative isolate overflow-hidden bg-gradient-to-b from-[#1d282d] via-brand-dark to-[#1d282d] py-20 text-white lg:py-28"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 -z-10 opacity-[0.06]"
+      style="background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 40%,#000 15%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 15%,transparent 70%)"
+    ></div>
+    <div class="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-brand-turquoise/20 blur-[130px]"></div>
+
     <Container>
       <div class="mb-14 text-center">
         <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-brand-turquoise">
           Elige tu acceso
         </p>
-        <h2 class="font-heading text-3xl font-extrabold text-white lg:text-4xl">
+        <h2 class="font-heading text-3xl font-extrabold lg:text-5xl">
           Adquiere los planos
         </h2>
         <p class="mx-auto mt-4 max-w-xl text-white/65">
-          Pago único y entrega digital en PDF y DWG.
+          Pago único y entrega digital en PDF y DWG directo a tu correo.
         </p>
       </div>
 
-      <div class="mx-auto grid max-w-md gap-8">
-        {planosPlans.map((plan) => (
-          <div
-            class:list={[
-              "relative flex flex-col gap-6 rounded-2xl bg-white p-8",
-              plan.highlighted && "ring-2 ring-brand-gold shadow-[0_0_40px_-10px] shadow-brand-gold/40",
-            ]}
-          >
-            {plan.badge && (
-              <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-gold px-4 py-1 text-xs font-bold uppercase tracking-wide text-brand-dark">
-                {plan.badge}
-              </span>
-            )}
-            <div class="flex flex-col gap-2">
-              <h3 class="font-heading text-2xl font-extrabold text-brand-dark">{plan.name}</h3>
-              <p class="text-sm text-neutral-text">{plan.description}</p>
-            </div>
-
-            <div>
-              <p class:list={["font-heading text-4xl font-extrabold", plan.highlighted ? "text-brand-teal-dark" : "text-brand-dark"]}>
-                {formatPrice(plan.price)}
+      <div class="mx-auto grid max-w-5xl items-stretch gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
+        <!-- Qué recibes -->
+        <div class="flex flex-col gap-5">
+          <h3 class="font-heading text-xl font-bold">
+            Lo que recibes: 2 proyectos
+          </h3>
+          {PROYECTOS.map((proj) => (
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+              <p class="mb-3 flex items-center gap-2 font-heading font-bold">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-turquoise/15 text-sm text-brand-turquoise">
+                  {proj.id}
+                </span>
+                {proj.name.replace(/^Proyecto \d · /, "")}
               </p>
-              <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-neutral-text">
-                Pago único · Entrega digital
+              <ul class="flex flex-col gap-2">
+                {PLANOS_FILES.filter((f) => f.project === proj.id).map((f) => {
+                  const ext = f.filename.split(".").pop()!.toUpperCase();
+                  return (
+                    <li class="flex items-center gap-3 text-sm text-white/75">
+                      <span
+                        class:list={[
+                          "w-11 rounded-md py-0.5 text-center text-[11px] font-bold tracking-wide",
+                          ext === "DWG"
+                            ? "bg-brand-gold/20 text-brand-gold"
+                            : "bg-brand-turquoise/20 text-brand-turquoise",
+                        ]}
+                      >
+                        {ext}
+                      </span>
+                      {f.label}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+          <p class="flex items-start gap-2 pl-1 text-sm text-white/60">
+            <Mail class="mt-0.5 h-4 w-4 shrink-0 text-brand-turquoise" />
+            Recibes los enlaces de descarga de ambos proyectos por correo,
+            disponibles 7 días.
+          </p>
+          <p class="flex items-center gap-2 pl-1 text-sm text-white/55">
+            <Lock class="h-4 w-4 text-brand-turquoise" /> Pago seguro procesado
+            por Stripe
+          </p>
+          <!-- Alcance de la compra -->
+          <div class="mx-auto max-w-5xl rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur lg:p-8">
+            <p class="mb-4 flex items-center gap-2 font-heading font-bold">
+              <Info class="h-5 w-5 text-brand-gold" /> Alcance de la compra
+            </p>
+            <div class="flex flex-col gap-3 text-sm leading-relaxed text-white/70">
+              {planosAlcance.map((par) => (
+                <p>{par}</p>
+              ))}
+              <p class="border-t border-white/10 pt-3 text-white/60">
+                {planosNotaDwg}
               </p>
             </div>
+          </div>
+        </div>
 
-            <ul class="flex flex-col gap-3 border-t border-neutral-border pt-6">
-              {plan.features.map((f) => (
-                <li class="flex items-start gap-3 text-sm text-brand-dark">
-                  <Check class="mt-0.5 h-4 w-4 shrink-0 text-brand-teal-dark" /> {f}
-                </li>
-              ))}
-              {plan.excluded.map((f) => (
-                <li class="flex items-start gap-3 text-sm text-neutral-text/70">
-                  <X class="mt-0.5 h-4 w-4 shrink-0" /> {f}
-                </li>
-              ))}
-            </ul>
+        <!-- Tarjeta de compra -->
+        {planosPlans.slice(0, 1).map((plan) => (
+          <div class="relative rounded-3xl bg-gradient-to-br from-brand-gold via-brand-turquoise to-brand-gold p-[2px] shadow-[0_0_80px_-15px] shadow-brand-gold/40">
+            <div class="flex h-full flex-col overflow-hidden rounded-[22px] bg-white text-brand-dark">
+              <div class="flex items-center justify-between gap-3 bg-gradient-to-r from-brand-dark to-brand-teal-dark px-7 py-3.5 text-white">
+                <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
+                  <BadgeCheck class="h-4 w-4 text-brand-gold" /> Aprobado por
+                  COFEPRIS
+                </span>
+                <span class="rounded-full bg-brand-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-dark">
+                  Pago único
+                </span>
+              </div>
 
-            <a
-              href={planHref(plan.name, plan.checkoutUrl)}
-              target={plan.checkoutUrl ? undefined : "_blank"}
-              rel={plan.checkoutUrl ? undefined : "noopener noreferrer"}
-              data-conversion={`planos_hemo_buy_${plan.id}`}
-              data-plan={plan.id}
-              class:list={[
-                "mt-auto inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 font-heading font-bold transition-all hover:scale-[1.01]",
-                plan.highlighted ? "bg-brand-gold text-brand-dark" : "bg-brand-teal-dark text-white",
-              ]}
-            >
-              {plan.cta} <ArrowRight class="h-5 w-5" />
-            </a>
+              <div class="flex flex-1 flex-col gap-6 p-7 lg:p-8">
+                <div>
+                  <h3 class="font-heading text-2xl font-extrabold">
+                    {plan.name}
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-neutral-text">
+                    {plan.description}
+                  </p>
+                </div>
+
+                <div class="flex items-end gap-3 rounded-2xl bg-neutral-bg p-5">
+                  <p class="font-heading text-5xl font-extrabold leading-none text-brand-teal-dark">
+                    {formatPrice(plan.price, plan.currency)}
+                  </p>
+                  <p class="pb-1 text-xs font-semibold uppercase leading-tight tracking-wide text-neutral-text">
+                    Sin suscripción
+                    <br />
+                    Acceso digital
+                  </p>
+                </div>
+
+                <ul class="flex flex-col gap-3">
+                  {plan.features.map((f) => (
+                    <li class="flex items-start gap-3 text-sm">
+                      <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-turquoise/15 text-brand-teal-dark">
+                        <Check class="h-3 w-3" strokeWidth={3} />
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+
+                <a
+                  href={planHref(plan.name, plan.checkoutUrl)}
+                  target={plan.checkoutUrl ? undefined : "_blank"}
+                  rel={plan.checkoutUrl ? undefined : "noopener noreferrer"}
+                  data-conversion={`planos_hemo_buy_${plan.id}`}
+                  data-plan={plan.id}
+                  class="group mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gold px-6 py-4 font-heading text-lg font-bold text-brand-dark shadow-lg shadow-brand-gold/30 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-gold/40"
+                >
+                  <Download class="h-5 w-5" /> {plan.cta}
+                  <ArrowRight class="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                </a>
+                <p class="-mt-2 flex items-center justify-center gap-1.5 text-xs text-neutral-text">
+                  <Lock class="h-3.5 w-3.5" /> Pago 100 % seguro · Entrega
+                  inmediata por correo
+                </p>
+              </div>
+            </div>
           </div>
         ))}
       </div>
-
-      <div class="mx-auto mt-10 max-w-2xl rounded-xl border border-white/15 bg-white/5 p-5 text-sm leading-relaxed text-white/70">
-        <p class="mb-2 font-heading font-semibold text-white">Importante</p>
-        <ul class="flex list-disc flex-col gap-1.5 pl-5">
-          <li>Los archivos se entregan en <strong class="text-white">PDF y DWG</strong>. El DWG se entrega <strong class="text-white">sin calidad de línea</strong>.</li>
-          <li>Los planos son <strong class="text-white">de referencia</strong>: deben adaptarse e implementarse por el <strong class="text-white">Responsable Sanitario / personal competente</strong> de cada establecimiento, de acuerdo con sus espacios.</li>
-        </ul>
-      </div>
     </Container>
-  </Section>
+  </section>
 
   <!-- ── CONFIANZA ── -->
   <Section class="bg-neutral-bg">
@@ -252,22 +429,32 @@ const jsonLd = {
     <Container>
       <div class="mx-auto max-w-3xl">
         <div class="mb-10">
-          <SectionHeader eyebrow="Preguntas frecuentes" title="Antes de comprar" centered />
+          <SectionHeader
+            eyebrow="Preguntas frecuentes"
+            title="Antes de comprar"
+            centered
+          />
         </div>
         <div class="flex flex-col divide-y divide-neutral-border">
           {faqs.map((item) => (
             <details class="group cursor-pointer py-5">
               <summary class="flex list-none items-center justify-between gap-4 font-heading font-semibold text-brand-dark [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <span class="text-neutral-text transition-transform group-open:rotate-45">+</span>
+                <span class="text-neutral-text transition-transform group-open:rotate-45">
+                  +
+                </span>
               </summary>
-              <p class="mt-4 text-sm leading-relaxed text-slate-600">{item.a}</p>
+              <p class="mt-4 text-sm leading-relaxed text-slate-600">
+                {item.a}
+              </p>
             </details>
           ))}
         </div>
         <div class="mt-10 text-center">
           <a
-            href={buildWhatsAppUrl("Hola, tengo dudas sobre los planos para clínica de hemodiálisis.")}
+            href={buildWhatsAppUrl(
+              "Hola, tengo dudas sobre los planos para clínica de hemodiálisis.",
+            )}
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 rounded-lg bg-brand-whatsapp px-6 py-3 font-heading font-semibold text-white"

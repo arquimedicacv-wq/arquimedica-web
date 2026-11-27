@@ -1,12 +1,44 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../../components/ui/container.astro";
-import { CheckCircle2, ArrowRight } from "@lucide/astro";
+import {
+  CheckCircle2,
+  Mail,
+  Download,
+  HardHat,
+  FileText,
+  Inbox,
+  Clock,
+  ArrowRight,
+  MessageCircle,
+} from "@lucide/astro";
 import { buildWhatsAppUrl } from "../../data/navServices";
+import { planosAlcance, planosNotaDwg } from "../../data/planosHemodialisis";
 
 const waUrl = buildWhatsAppUrl(
   "Hola, acabo de pagar los planos para clínica de hemodiálisis y quiero confirmar la entrega.",
 );
+
+const steps = [
+  {
+    Icon: Mail,
+    title: "Revisa tu correo",
+    description:
+      "En unos minutos te enviaremos un mensaje desde ventas@arquimedica.com.mx con tus enlaces de descarga.",
+  },
+  {
+    Icon: Download,
+    title: "Descarga tus archivos",
+    description:
+      "Recibirás los archivos PDF y DWG de los 2 proyectos, organizados por proyecto. Los enlaces están activos 7 días.",
+  },
+  {
+    Icon: HardHat,
+    title: "Adáptalos a tu proyecto",
+    description:
+      "Realiza las adecuaciones a tu terreno, inmueble y normativa sanitaria vigente en tu país.",
+  },
+] as const;
 ---
 
 <BaseLayout
@@ -14,42 +46,111 @@ const waUrl = buildWhatsAppUrl(
   description="Gracias por tu compra de los planos arquitectónicos para clínica de hemodiálisis."
   noindex
 >
-  <section class="flex min-h-[70vh] items-center bg-neutral-bg py-24 md:py-32">
+  <!-- ── CONFIRMACIÓN ── -->
+  <section class="relative overflow-hidden bg-brand-dark pb-32 pt-16 text-white md:pb-40 md:pt-24">
+    <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-turquoise/15 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-brand-gold/10 blur-3xl"></div>
+
     <Container>
-      <div class="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
-        <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#E6FCFC] text-brand-turquoise shadow-sm">
-          <CheckCircle2 class="h-12 w-12" />
+      <div class="relative mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
+        <div class="flex h-24 w-24 items-center justify-center rounded-full bg-brand-turquoise/15 ring-8 ring-brand-turquoise/10">
+          <CheckCircle2 class="h-12 w-12 text-brand-turquoise" strokeWidth={1.75} />
         </div>
 
-        <h1 class="text-4xl font-extrabold text-brand-dark md:text-5xl">
-          ¡Pago recibido, gracias!
+        <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-brand-gold">
+          Pago confirmado
+        </span>
+
+        <h1 class="font-heading text-4xl font-extrabold leading-tight md:text-5xl">
+          ¡Gracias por tu compra!
         </h1>
 
-        <p class="max-w-lg text-lg leading-relaxed text-slate-600">
-          Recibirás un correo de confirmación de Stripe. En breve te enviaremos a ese mismo
-          correo los planos arquitectónicos en <strong>PDF y DWG</strong>.
+        <p class="max-w-xl text-lg leading-relaxed text-white/75">
+          Ya estamos preparando tus planos arquitectónicos para clínica de hemodiálisis.
+          Te los enviaremos a tu correo en unos minutos.
         </p>
+      </div>
+    </Container>
+  </section>
 
-        <p class="max-w-lg text-sm leading-relaxed text-neutral-text">
-          Recuerda que son planos de referencia, para adaptarse e implementarse por el
-          Responsable Sanitario / personal competente de cada establecimiento, de acuerdo con
-          sus espacios. El DWG se entrega sin calidad de línea.
-        </p>
+  <!-- ── QUÉ SIGUE ── -->
+  <section class="bg-neutral-bg pb-20">
+    <Container>
+      <div class="relative -mt-20 mx-auto max-w-4xl md:-mt-24">
+        <div class="rounded-2xl border border-neutral-border bg-white p-6 shadow-xl md:p-10">
+          <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-brand-turquoise">
+            ¿Qué sigue?
+          </p>
+          <h2 class="mb-8 font-heading text-2xl font-extrabold text-brand-dark md:text-3xl">
+            Recibirás tus archivos en 3 pasos
+          </h2>
 
-        <div class="mt-4 flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
-          <a
-            href="/"
-            class="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-border bg-white px-6 py-4 font-heading font-semibold text-brand-dark shadow-sm transition-all hover:bg-neutral-bg"
-          >
-            Volver al inicio
-          </a>
+          <ol class="grid gap-6 md:grid-cols-3">
+            {steps.map(({ Icon, title, description }, i) => (
+              <li class="relative flex flex-col gap-3 rounded-xl border border-neutral-border bg-neutral-bg p-5">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-teal-dark font-heading text-sm font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-turquoise/10 text-brand-teal-dark">
+                    <Icon class="h-5 w-5" strokeWidth={1.75} />
+                  </div>
+                </div>
+                <h3 class="font-heading font-bold text-brand-dark">{title}</h3>
+                <p class="text-sm leading-relaxed text-neutral-text">{description}</p>
+              </li>
+            ))}
+          </ol>
+
+          <!-- ¿No te llegó? -->
+          <div class="mt-8 flex items-start gap-4 rounded-xl border border-brand-turquoise/30 bg-brand-turquoise/5 p-5">
+            <Inbox class="mt-0.5 h-6 w-6 shrink-0 text-brand-teal-dark" strokeWidth={1.75} />
+            <div class="flex flex-col gap-1 text-sm leading-relaxed text-slate-600">
+              <p class="font-heading font-bold text-brand-dark">¿No ves el correo?</p>
+              <p>
+                Revisa tu carpeta de <strong>spam</strong> o <strong>promociones</strong> y
+                busca el remitente <strong>ventas@arquimedica.com.mx</strong>. Si pasan más
+                de 15 minutos, escríbenos y te lo reenviamos.
+              </p>
+            </div>
+          </div>
+
+          <!-- Nota importante -->
+          <div class="mt-4 flex items-start gap-4 rounded-xl border-l-4 border-brand-gold bg-brand-gold/10 p-5">
+            <FileText class="mt-0.5 h-6 w-6 shrink-0 text-brand-dark" strokeWidth={1.75} />
+            <div class="flex flex-col gap-1 text-sm leading-relaxed text-slate-700">
+              <p class="font-heading font-bold text-brand-dark">Importante</p>
+              {planosAlcance.map((par) => <p>{par}</p>)}
+              <p class="text-slate-500">{planosNotaDwg}</p>
+            </div>
+          </div>
+
+          <p class="mt-6 flex items-center gap-2 text-xs text-neutral-text">
+            <Clock class="h-4 w-4" /> Tus enlaces de descarga expiran 7 días después de la compra.
+          </p>
+        </div>
+
+        <!-- CTAs -->
+        <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-whatsapp px-6 py-4 font-heading font-bold text-white shadow-md transition-all hover:scale-105"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-whatsapp px-7 py-4 font-heading font-bold text-white shadow-md transition-all hover:scale-[1.02] sm:w-auto"
           >
-            ¿No te llegó? Escríbenos <ArrowRight class="h-4 w-4" />
+            <MessageCircle class="h-5 w-5" /> ¿No te llegó? Escríbenos
+          </a>
+          <a
+            href="/proyectos-ejecutivos/"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-border bg-white px-7 py-4 font-heading font-semibold text-brand-dark shadow-sm transition-all hover:bg-neutral-bg sm:w-auto"
+          >
+            ¿Necesitas tu proyecto ejecutivo? <ArrowRight class="h-4 w-4" />
+          </a>
+          <a
+            href="/"
+            class="text-sm font-semibold text-brand-teal-dark underline-offset-4 hover:underline"
+          >
+            Volver al inicio
           </a>
         </div>
       </div>

@@ -19,8 +19,8 @@ const navLinks = [
   id="site-header"
   class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-neutral-border"
 >
-  <div class="max-w-7xl mx-auto px-6 lg:px-16">
-    <div class="flex items-center justify-between h-20">
+  <div class="max-w-7xl mx-auto px-6 xl:px-8">
+    <div class="flex items-center justify-between gap-4 h-20">
       <!-- Logo -->
       <a
         href="/"
@@ -38,7 +38,7 @@ const navLinks = [
 
       <!-- Nav desktop -->
       <nav
-        class="hidden lg:flex items-center gap-5"
+        class="hidden xl:flex items-center gap-5 [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap"
         aria-label="Navegación principal"
       >
         <a
@@ -158,7 +158,7 @@ const navLinks = [
       </nav>
 
       <!-- CTA desktop -->
-      <div class="hidden lg:block">
+      <div class="hidden xl:block shrink-0 [&_a]:whitespace-nowrap">
         <Button
           variant="whatsapp"
           size="sm"
@@ -172,7 +172,7 @@ const navLinks = [
       <!-- Botón menú mobile -->
       <button
         id="mobile-menu-toggle"
-        class="lg:hidden p-2 text-brand-dark"
+        class="xl:hidden p-2 text-brand-dark"
         aria-label="Abrir menú de navegación"
         aria-expanded="false"
         aria-controls="mobile-menu"
@@ -186,7 +186,7 @@ const navLinks = [
   <!-- Menú mobile -->
   <div
     id="mobile-menu"
-    class="lg:hidden hidden border-t border-neutral-border bg-white"
+    class="xl:hidden hidden border-t border-neutral-border bg-white"
   >
     <nav class="flex flex-col px-6 py-4 gap-1" aria-label="Navegación mobile">
       {
