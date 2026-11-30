@@ -155,5 +155,66 @@ export const onRequestPost = async ({
     console.error("Resend error", res.status, await res.text());
     return new Response("Error al enviar correo", { status: 500 });
   }
+
+  // Aviso interno de venta a ventas@. Si falla no bloquea la entrega al cliente
+  // (el correo del comprador ya salió); el pago siempre queda visible en Stripe.
+  try {
+    const cd = session.customer_details ?? {};
+    const amount =
+      typeof session.amount_total === "number"
+        ? (session.amount_total / 100).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+          }) +
+          " " +
+          String(session.currency ?? "").toUpperCase()
+        : "—";
+    const country: string = cd.address?.country ?? "—";
+    const dashboard = session.payment_intent
+      ? `https://dashboard.stripe.com/${session.livemode ? "" : "test/"}payments/${session.payment_intent}`
+      : null;
+    const fecha = new Date((session.created ?? Date.now() / 1000) * 1000)
+      .toLocaleString("es-MX", { timeZone: "America/Mexico_City" });
+
+    const row = (k: string, v: string) =>
+      `<tr><td style="padding:8px 12px;border-bottom:1px solid #E2E8ED;color:#64748B;font-size:13px;width:140px">${k}</td><td style="padding:8px 12px;border-bottom:1px solid #E2E8ED;font-size:14px;font-weight:600;color:#2F3D43">${v}</td></tr>`;
+
+    const notifHtml = `
+    <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#2F3D43">
+      <h2 style="margin:0 0 4px;color:#356879">Nueva venta: Planos de hemodiálisis</h2>
+      <p style="margin:0 0 16px;font-size:14px;color:#64748B">${session.livemode ? "Pago real" : "<strong style='color:#B45309'>PAGO DE PRUEBA</strong>"} · ${esc(fecha)}</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E2E8ED;border-radius:10px;border-collapse:separate;overflow:hidden">
+        ${row("Nombre", esc(cd.name ?? "—"))}
+        ${row("Correo", `<a href="mailto:${esc(email)}" style="color:#356879">${esc(email)}</a>`)}
+        ${row("Teléfono", esc(cd.phone ?? "—"))}
+        ${row("País", esc(country))}
+        ${row("Monto", esc(amount))}
+        ${row("ID de sesión", esc(String(session.id)))}
+      </table>
+      ${dashboard ? `<p style="margin:16px 0 0"><a href="${dashboard}" style="display:inline-block;background:#356879;color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:9px 16px;border-radius:8px">Ver pago en Stripe</a></p>` : ""}
+      <p style="margin:16px 0 0;font-size:12px;color:#64748B">Al cliente ya se le enviaron los enlaces de descarga automáticamente. Puedes responder a este correo para escribirle.</p>
+    </div>`;
+
+    const notif = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `notif-${session.id}`,
+      },
+      body: JSON.stringify({
+        from: "Arqui-Médica Ventas <ventas@arquimedica.com.mx>",
+        to: ["ventas@arquimedica.com.mx"],
+        reply_to: email,
+        subject: `Nueva venta de planos: ${cd.name ?? email} — ${amount}`,
+        html: notifHtml,
+      }),
+    });
+    if (!notif.ok) {
+      console.error("Resend (aviso a ventas) error", notif.status, await notif.text());
+    }
+  } catch (err) {
+    console.error("Error al enviar aviso a ventas", err);
+  }
+
   return new Response("OK", { status: 200 });
 };
