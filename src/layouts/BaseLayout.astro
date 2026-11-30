@@ -38,6 +38,23 @@ const { title, description, ogImage, noindex, jsonLd } = Astro.props;
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
 
+    <noscript>
+      <img
+        height="1"
+        width="1"
+        style="display:none"
+        src="https://www.facebook.com/tr?id=1470636608577145&ev=PageView&noscript=1"
+      />
+    </noscript>
+    <!-- End Meta Pixel Code -->
+
+    <SEOHead
+      title={title}
+      description={description}
+      ogImage={ogImage}
+      noindex={noindex}
+      jsonLd={jsonLd}
+    />
     <!-- Meta Pixel Code -->
     <script is:inline>
       !(function (f, b, e, v, n, t, s) {
@@ -66,23 +83,6 @@ const { title, description, ogImage, noindex, jsonLd } = Astro.props;
       fbq("init", "1470636608577145");
       fbq("track", "PageView");
     </script>
-    <noscript>
-      <img
-        height="1"
-        width="1"
-        style="display:none"
-        src="https://www.facebook.com/tr?id=1470636608577145&ev=PageView&noscript=1"
-      />
-    </noscript>
-    <!-- End Meta Pixel Code -->
-
-    <SEOHead
-      title={title}
-      description={description}
-      ogImage={ogImage}
-      noindex={noindex}
-      jsonLd={jsonLd}
-    />
   </head>
   <body class="min-h-screen flex flex-col antialiased">
     <main class="flex-1">
