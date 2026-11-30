@@ -155,9 +155,6 @@ export const onRequestPost = async ({
     console.error("Resend error", res.status, await res.text());
     return new Response("Error al enviar correo", { status: 500 });
   }
-
-  // Aviso interno de venta a ventas@. Si falla no bloquea la entrega al cliente
-  // (el correo del comprador ya salió); el pago siempre queda visible en Stripe.
   try {
     const cd = session.customer_details ?? {};
     const amount =
@@ -172,27 +169,96 @@ export const onRequestPost = async ({
     const dashboard = session.payment_intent
       ? `https://dashboard.stripe.com/${session.livemode ? "" : "test/"}payments/${session.payment_intent}`
       : null;
-    const fecha = new Date((session.created ?? Date.now() / 1000) * 1000)
-      .toLocaleString("es-MX", { timeZone: "America/Mexico_City" });
+    const fecha = new Date(
+      (session.created ?? Date.now() / 1000) * 1000,
+    ).toLocaleString("es-MX", { timeZone: "America/Mexico_City" });
 
     const row = (k: string, v: string) =>
-      `<tr><td style="padding:8px 12px;border-bottom:1px solid #E2E8ED;color:#64748B;font-size:13px;width:140px">${k}</td><td style="padding:8px 12px;border-bottom:1px solid #E2E8ED;font-size:14px;font-weight:600;color:#2F3D43">${v}</td></tr>`;
+      `<tr>
+        <td style="padding:11px 0;border-bottom:1px solid #E2E8ED;color:#64748B;font-size:13px;width:120px;vertical-align:top">${k}</td>
+        <td style="padding:11px 0;border-bottom:1px solid #E2E8ED;font-size:14px;font-weight:600;color:#2F3D43;vertical-align:top;word-break:break-word">${v}</td>
+      </tr>`;
 
-    const notifHtml = `
-    <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#2F3D43">
-      <h2 style="margin:0 0 4px;color:#356879">Nueva venta: Planos de hemodiálisis</h2>
-      <p style="margin:0 0 16px;font-size:14px;color:#64748B">${session.livemode ? "Pago real" : "<strong style='color:#B45309'>PAGO DE PRUEBA</strong>"} · ${esc(fecha)}</p>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E2E8ED;border-radius:10px;border-collapse:separate;overflow:hidden">
-        ${row("Nombre", esc(cd.name ?? "—"))}
-        ${row("Correo", `<a href="mailto:${esc(email)}" style="color:#356879">${esc(email)}</a>`)}
-        ${row("Teléfono", esc(cd.phone ?? "—"))}
-        ${row("País", esc(country))}
-        ${row("Monto", esc(amount))}
-        ${row("ID de sesión", esc(String(session.id)))}
+    const btn = (
+      href: string,
+      label: string,
+      bg: string,
+      fg: string,
+      border = bg,
+    ) =>
+      `<a href="${href}" style="display:inline-block;background:${bg};color:${fg};border:1px solid ${border};text-decoration:none;font-size:14px;font-weight:700;padding:12px 22px;border-radius:10px;margin:0 6px 8px 0">${label}</a>`;
+
+    const initial = esc(String((cd.name ?? email)[0] ?? "?").toUpperCase());
+    const chipBg = session.livemode ? "#DCFCE7" : "#FEF3C7";
+    const chipFg = session.livemode ? "#166534" : "#92400E";
+    const chipText = session.livemode ? "Pago real" : "Pago de prueba";
+    const [amountValue, amountCur] = amount.split(" ");
+
+    const notifHtml = `<!doctype html>
+<html lang="es"><body style="margin:0;padding:0;background:#EEF2F4">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F4;padding:24px 12px">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#2F3D43">
+        <tr><td style="height:6px;background:#2AC5CA;font-size:0;line-height:0">&nbsp;</td></tr>
+
+        <!-- Encabezado con logo -->
+        <tr><td style="padding:22px 32px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+            <td><img src="${site}/images/Logo.png" alt="Arqui-Médica" width="140" style="display:block;border:0;height:auto;max-width:140px" /></td>
+            <td align="right"><span style="display:inline-block;background:${chipBg};color:${chipFg};font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px">${chipText}</span></td>
+          </tr></table>
+        </td></tr>
+
+        <!-- Banner del monto -->
+        <tr><td style="padding:20px 32px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#2F3D43;border-radius:12px">
+            <tr><td style="padding:22px 24px">
+              <p style="margin:0 0 4px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#2AC5CA;font-weight:700">Nueva venta</p>
+              <p style="margin:0 0 10px;font-size:15px;color:#ffffffcc">Planos arquitectónicos para clínica de hemodiálisis</p>
+              <p style="margin:0;font-size:38px;line-height:1.1;font-weight:800;color:#FFD245">${esc(amountValue ?? amount)} <span style="font-size:16px;font-weight:700;color:#ffffffb3">${esc(amountCur ?? "")}</span></p>
+            </td></tr>
+          </table>
+        </td></tr>
+
+        <!-- Comprador -->
+        <tr><td style="padding:24px 32px 0">
+          <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+            <td style="width:44px;height:44px;border-radius:22px;background:#356879;color:#ffffff;font-size:18px;font-weight:700;text-align:center;vertical-align:middle">${initial}</td>
+            <td style="padding-left:12px">
+              <p style="margin:0;font-size:16px;font-weight:700;color:#2F3D43">${esc(cd.name ?? "Sin nombre")}</p>
+              <p style="margin:2px 0 0;font-size:13px;color:#64748B">${esc(email)}</p>
+            </td>
+          </tr></table>
+        </td></tr>
+
+        <!-- Detalle -->
+        <tr><td style="padding:12px 32px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            ${row("Correo", `<a href="mailto:${esc(email)}" style="color:#356879;text-decoration:none">${esc(email)}</a>`)}
+            ${row("Teléfono", esc(cd.phone ?? "No proporcionado"))}
+            ${row("País", esc(country))}
+            ${row("Fecha", esc(fecha))}
+            ${row("ID de sesión", `<span style="font-family:Consolas,monospace;font-size:12px;font-weight:400;color:#64748B">${esc(String(session.id))}</span>`)}
+          </table>
+        </td></tr>
+
+        <!-- Acciones -->
+        <tr><td style="padding:22px 32px 0">
+          ${btn(`mailto:${esc(email)}`, "Responder al cliente", "#356879", "#ffffff")}
+          ${dashboard ? btn(dashboard, "Ver pago en Stripe", "#ffffff", "#356879", "#356879") : ""}
+        </td></tr>
+
+        <tr><td style="padding:8px 32px 26px">
+          <p style="margin:0;font-size:12px;line-height:1.6;color:#64748B">✅ Al cliente ya se le enviaron los enlaces de descarga automáticamente (2 proyectos, 5 archivos).</p>
+        </td></tr>
+
+        <tr><td align="center" style="background:#2F3D43;padding:16px 32px">
+          <p style="margin:0;font-size:12px;color:#ffffffb3">Aviso interno · Arqui-Médica · <a href="${site}" style="color:#2AC5CA;text-decoration:none">www.arquimedica.com.mx</a></p>
+        </td></tr>
       </table>
-      ${dashboard ? `<p style="margin:16px 0 0"><a href="${dashboard}" style="display:inline-block;background:#356879;color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:9px 16px;border-radius:8px">Ver pago en Stripe</a></p>` : ""}
-      <p style="margin:16px 0 0;font-size:12px;color:#64748B">Al cliente ya se le enviaron los enlaces de descarga automáticamente. Puedes responder a este correo para escribirle.</p>
-    </div>`;
+    </td></tr>
+  </table>
+</body></html>`;
 
     const notif = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -210,7 +276,11 @@ export const onRequestPost = async ({
       }),
     });
     if (!notif.ok) {
-      console.error("Resend (aviso a ventas) error", notif.status, await notif.text());
+      console.error(
+        "Resend (aviso a ventas) error",
+        notif.status,
+        await notif.text(),
+      );
     }
   } catch (err) {
     console.error("Error al enviar aviso a ventas", err);
