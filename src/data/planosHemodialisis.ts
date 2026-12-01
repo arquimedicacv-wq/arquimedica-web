@@ -20,11 +20,11 @@ export const planosPlans: PlanoPlan[] = [
     name: "Planos arquitectónicos",
     description:
       "El proyecto arquitectónico real aprobado por COFEPRIS para tu clínica de hemodiálisis.",
-    price: 153,
+    price: 101,
     currency: "USD",
     highlighted: true,
     cta: "Quiero los planos",
-    checkoutUrl: "https://buy.stripe.com/8x26oI3Hc5f0gTccjq7IY03",
+    checkoutUrl: "https://buy.stripe.com/7sY4gAfpUfTE5au83a7IY04",
     features: [
       "2 proyectos arquitectónicos incluidos",
       "Distribución arquitectónica",
